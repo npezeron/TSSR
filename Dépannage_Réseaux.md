@@ -61,7 +61,9 @@ Ascendante
 Descendante
     - Une application ou un site précis ne 
 
-## Dépannage Réseau
+## Dépannage réseau
+
+### Echelle de diagnostic (1/1)
 
 **Commande utile**
 
@@ -71,3 +73,33 @@ Descendante
 | **L2 Liaison** | Est-ce que je vois mes voisins directs ? | `arp -a` après un ping<br>`ip neigh` | La passerelle a une MAC dans ma table | Who has sans réponse : mauvais VLAN ou masque, hôte absent |
 | **L3 Réseau** | Ai-je une adresse, une passerelle et un chemin ? | `ipconfig /all`, `ping`, `tracert -d`<br>`ip a`, `ip r`, `traceroute -n` | Chemin validé (L1 à L3) | 169.254.x.x, mauvaise passerelle, pas de route, ip_forward à 0 |
 | **L4 Transport** | Le port du service est-il joignable ? Un service y écoute-t-il ? | `Test-NetConnection IP -Port 80`, `netstat -ano`<br>`nmap -p 80 IP`, `ss -tulpn` | Poignée de main TCP OK (L1 à L4) | closed : service arrêté ; filtered : pare-feu |
+
+### Echelle de diagnistic (2/2)
+
+| Couche | La question à poser | Test (Windows / Linux) | Si le test réussit | Si le test échoue |
+|---|---|---|---|---|
+| **L5 Session** | La session s'ouvre-t-elle et tient-elle ? | `netstat -ano`<br>`ss -tan` | Session ESTABLISHED stable | Coupures régulières, timeout de pare-feu ou NAT à états |
+| **L6 Présentation** | Les données sont-elles comprises (chiffrement, format) ? | `curl.exe -v https://...`<br>`openssl s_client -connect hôte:443` | Négociation TLS réussie | Certificat expiré ou non reconnu, protocole TLS refusé |
+| **L7 Application** | Le nom est-il résolu et le service répond-il correctement ? | `nslookup`, `curl.exe -I`, journaux<br>`dig`, `curl -I`, `journalctl` | Réponse attendue (L1 à L7) | Erreur DNS, code 403 / 404 / 500, service en échec |
+
+### La routine du ping
+
+PING, utilisable à plusieur niveau reste une référence
+
+|  | Test | Couche validée si OK | Si ça échoue |
+|---|---|---|---|
+| 1 | `ping 127.0.0.1` | Pile TCP/IP locale | Pile endommagée (rare) |
+| 2 | `ping` sa propre adresse IP | Carte configurée et active | Carte désactivée, pas d'adresse |
+| 3 | `ping 192.168.50.1` (passerelle) | L1 à L3 en local | Câble ou VLAN, IP ou masque, passerelle arrêtée |
+| 4 | `ping 1.1.1.1` | L3 complet : routage, NAT | Mauvaise passerelle, NAT ou routage, filtrage |
+| 5 | `ping www.tssr.lan` puis `ping google.fr` | DNS (L7) | Serveur DNS erroné, enregistrement, fichier hosts |
+
+Interprétation des résultats du PING
+
+| Windows | Linux | Signification |
+|---|---|---|
+| Délai d'attente de la de demande dépassé | 100 % packet loss | Aucune réponse : hôte éteint, trafic filtré ou route retour absente |
+| Réponse de **notre IP**:  | Carte configurée et active | Carte désactivée, pas d'adresse |
+| 3 | `ping 192.168.50.1` (passerelle) | L1 à L3 en local | Câble ou VLAN, IP ou masque, passerelle arrêtée |
+| 4 | `ping 1.1.1.1` | L3 complet : routage, NAT | Mauvaise passerelle, NAT ou routage, filtrage |
+| 5 | `ping www.tssr.lan` puis `ping google.fr` | DNS (L7) | Serveur DNS erroné, enregistrement, fichier hosts |
