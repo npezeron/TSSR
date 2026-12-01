@@ -59,7 +59,10 @@ Ascendante
     - Couche par couche en commerçant par les "basses" et on remonte avec tests
 
 Descendante
-    - Une application ou un site précis ne 
+
+- Une application ou un site précis ne marche pas, le reste semble normal
+
+- On teste les couches "haute"
 
 ## Dépannage réseau
 
@@ -98,8 +101,23 @@ Interprétation des résultats du PING
 
 | Windows | Linux | Signification |
 |---|---|---|
-| Délai d'attente de la de demande dépassé | 100 % packet loss | Aucune réponse : hôte éteint, trafic filtré ou route retour absente |
-| Réponse de **notre IP**:  | Carte configurée et active | Carte désactivée, pas d'adresse |
-| 3 | `ping 192.168.50.1` (passerelle) | L1 à L3 en local | Câble ou VLAN, IP ou masque, passerelle arrêtée |
-| 4 | `ping 1.1.1.1` | L3 complet : routage, NAT | Mauvaise passerelle, NAT ou routage, filtrage |
-| 5 | `ping www.tssr.lan` puis `ping google.fr` | DNS (L7) | Serveur DNS erroné, enregistrement, fichier hosts |
+| Délai d'attente de la demande dépassé | 100 % packet loss | Aucune réponse : hôte éteint, trafic filtré ou route retour absente |
+| Réponse de **notre IP** : hôte injoignable | Destination Host Unreachable (From votre IP) | ARP sans réponse : hôte absent du réseau local (L2) |
+| Réponse d'**un routeur** : hôte injoignable | Destination Host Unreachable (From un routeur) | Le routeur n'a pas de route vers la destination |
+| Échec général | | Carte désactivée ou sans adresse IP |
+| La requête Ping n'a pas pu trouver l'hôte | Temporary failure in name resolution | Problème de résolution DNS (L7) |
+| | Network is unreachable | Aucune route applicable (pas de passerelle par défaut) |
+
+**Un ping qui échoue ne prouve rien à lui seul** : Windows bloque l'écho ICMP entrant. Pensez à `arp -a`, `Test-NetConnection -Port`, `nmap -sn`.
+
+## Configuration est connectivité
+
+| Commande | Ce qu'elle fait | Couche |
+|---|---|---|
+| `ncpa.cpl` | Connexions réseau : état, activer/désactiver, propriétés IPv4 | L1-3 |
+| `Get-NetAdapter` | Cartes, état (Up, Disabled), vitesse | L1 |
+| `ipconfig /all` | IP, masque, passerelle, DNS, serveur DHCP, bail, MAC | L2-3 |
+| `arp -a` / `route print` | Table ARP (IP / MAC des voisins) / table de routage | L2-3 |
+| `ping -n 4 IP` / `tracert -d IP` | Test ICMP, 4 échos / chemin saut par saut sans noms | L3 |
+| `pathping -n -q 5 -h 5 IP` | Perte de paquets par saut (long) | L3 |
+| `Test-NetConnection IP -Port 80` | Teste un port TCP (`TcpTestSucceeded`) | L4 |
