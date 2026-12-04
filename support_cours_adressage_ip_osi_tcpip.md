@@ -543,18 +543,62 @@ Un sous-réseau IPv6 standard est un **/64**.
 
 Pour chacun, donner dans le **format ipcalc** : masque (décimal + CIDR), wildcard, Network, Broadcast, HostMin, HostMax, Hosts/Net, avec la représentation binaire et la frontière réseau/hôte.
 
-1. `192.168.5.200/25`
-2. `172.20.100.5/22`
-3. `10.45.67.89/12`
+1. 192.168.5.200/25 Classe C, Privé,
+
+Adresse IP: 192.168.5.200 1100000.10101000.00000010.1 000100
+Net mask: 255.255.255.128 1111111.11111111.11111111.1 0000000
+Reseau    192.168.5.0     1100000.10101000.00000101.0 0000000
+Broadcast 192.168.5.255   1100000.10101000.00000101.1 1111111
+1st address 192.168.5.129 1100000.10101000.00000101.0 0000001
+Last      192.168.5.254   1100000.10101000.00000101.1 1111110
+
+
+
+2. 172.20.100.5/22
+
+Adresse IP: 172.20.100.5    10101100.00010100.011001  00.00001001
+Net mask :255.0.0.0         11111111.11111111.111111  00.00000000
+Reseau : 172.20.100.0       10101100.00010100.011001  00.00000000
+Broadcast : 172.20.103.255  10101100.00010100.011001  11.11111111
+1st address : 172.20.100.1  10101100.00010100.011001  00.00000001
+Last         172.20.103.254 10101100.00010100.011001  11.11111110
+
+
+10.45.67.89/12
+Adresse IP : 10.45.67.89     00001010.0010  1101.01000011.01011001
+Net mask  :  255.249.0.0     11111111.1111  0000.00000000.00000000
+Reseau :     10.45.67.0      00001010.0010  1101.01000011.00000000
+Broadcast                    00001010.0010  1111.11111111.11111111
+1st address                  00001010.0010  0000.00000000.00000001
+Last                         00001010.0010  1111.11111111.11111110
+
 4. `10.1.1.1 255.255.255.224` (retrouver le CIDR)
+
 5. Quel masque minimal faut-il pour accueillir **50 machines** ? **500 machines** ?
+
 6. `192.168.1.70` et `192.168.1.130` avec le masque `/25` sont-elles dans le même réseau ?
+
 7. Découper `192.168.10.0/24` en **8 sous-réseaux égaux** : masque, réseaux, plages et broadcasts.
+
 8. VLSM à partir de `10.0.0.0/24` : un réseau de 100 hôtes, un de 50, un de 25, deux liaisons point à point.
+
 9. L'adresse `192.168.1.64/26` est-elle une adresse d'hôte valide ? Et `192.168.1.127/26` ?
+
 10. Abréger `2001:0db8:0000:0000:0000:ff00:0042:8329`.
 
 (Corrigés en fin de document.)
+
+## Nombre de réseaux et d'host par CIDR
+
+| Nb de réseaux | CIDR | Nb Host |
+|---------------|------|---------|
+| 1             | /24  | 254     |
+| 2             | /25  | 126     |
+| 4             | /26  | 62      |
+| 8             | /27  | 30      |
+| 16            | /28  | 14      |
+| 32            | /29  | 6       |
+| 64            | /30  | 2       |
 
 ---
 
@@ -592,10 +636,11 @@ OSI (*Open Systems Interconnection*) a été normalisé par l'ISO. C'est un **mo
  +-----+--------------+-------------------------------+--------------------+
  |  2  | Liaison de   | Adressage physique (MAC),     | Trame              |
  |     | données      | accès au support, détection   |                    |
- |     |              | d'erreurs                     |                    |
+ |     |              | d'erreurs, Bridge, Switch     |                    |
  +-----+--------------+-------------------------------+--------------------+
  |  1  | Physique     | Transmission des bits sur le  | Bits               |
- |     |              | support (câble, ondes)        |                    |
+ |     |              | support (câble, ondes, NICs   |                    |
+ |                    | RAW)                          |                    |
  +-----+--------------+-------------------------------+--------------------+
 ```
 
@@ -1379,6 +1424,10 @@ Il reste `10.0.0.232` à `10.0.0.255` disponible pour de futurs besoins.
  UDP : DNS(53) DHCP(67/68) TFTP(69) NTP(123) SNMP(161)
  DNS : UDP en général, TCP pour les gros transferts de zone ou réponses volumineuses
 ```
+
+### Changement de paradigme
+
+HTTP us the new IP
 
 ### Ressources
 
